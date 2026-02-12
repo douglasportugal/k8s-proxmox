@@ -1,2 +1,162 @@
-# k8s-proxmox
-Provisionar o kubernetes com terraform e proxmox
+# 📦 Kubernetes no Proxmox -- Provisionamento com Terraform
+
+## 📌 Visão geral
+
+Este projeto tem como objetivo **provisionar máquinas virtuais Ubuntu no
+Proxmox VE** utilizando **Terraform**, preparando a base para a futura
+implantação de um cluster Kubernetes.
+
+Neste estágio, o escopo inclui: - Provisionamento de VMs no Proxmox -
+Uso de **imagens Ubuntu Cloud** - Configuração inicial via
+**Cloud-Init** - Automação do fluxo com **Makefile**
+
+> ⚠️ **Nota:**\
+> A instalação do Kubernetes **não faz parte deste repositório neste
+> momento**.\
+> Aqui cuidamos exclusivamente da **infraestrutura (IaaS)**.
+
+------------------------------------------------------------------------
+
+## 🧱 Arquitetura
+
+    Terraform
+       |
+       v
+    Proxmox VE
+     ├─ Ubuntu VM (Cloud-Init)
+     ├─ Ubuntu VM (Cloud-Init)
+     └─ Ubuntu VM (Cloud-Init)
+
+------------------------------------------------------------------------
+
+## 🛠️ Tecnologias utilizadas
+
+-   Proxmox VE
+-   Terraform
+-   Provider Proxmox
+-   Cloud-Init
+-   Make
+-   Ubuntu Server (Cloud Image)
+
+------------------------------------------------------------------------
+
+## 📁 Estrutura do projeto
+
+    .
+    ├── terraform/
+    │   ├── main.tf
+    │   ├── provider.tf
+    │   ├── variables.tf
+    │   ├── outputs.tf
+    │   └── versions.tf
+    │
+    ├── Makefile
+    └── README.md
+
+------------------------------------------------------------------------
+
+## ☁️ Cloud-Init
+
+As VMs são criadas a partir de **templates Ubuntu Cloud**, com
+configurações iniciais definidas via Cloud-Init, incluindo:
+
+-   Usuário padrão
+-   Chave SSH
+-   Hostname
+-   Atualização inicial do sistema
+-   Preparação para automações futuras (Ansible / Kubernetes)
+
+------------------------------------------------------------------------
+
+## ⚙️ Pré-requisitos
+
+-   Proxmox VE configurado
+-   Template Ubuntu Cloud disponível
+-   Terraform instalado
+-   Make instalado
+-   Acesso à API do Proxmox
+-   Chave SSH configurada
+
+------------------------------------------------------------------------
+
+### Terraform
+
+Para criar o usuário no proxmox para o terraform:
+
+```bash
+pveum role add TerraformProv -privs "Datastore.AllocateSpace Datastore.AllocateTemplate Datastore.Audit Pool.Allocate Sys.Audit Sys.Console Sys.Modify VM.Allocate VM.Audit VM.Clone VM.Config.CDROM VM.Config.Cloudinit VM.Config.CPU VM.Config.Disk VM.Config.HWType VM.Config.Memory VM.Config.Network VM.Config.Options VM.Migrate VM.Monitor VM.PowerMgmt SDN.Use"
+```
+```bash
+pveum user add terraform-prov@pve --password <password>
+```
+```bash
+pveum aclmod / -user terraform-prov@pve -role TerraformProv
+```
+
+## 🔐 Variáveis sensíveis
+
+Este projeto utiliza um arquivo `.env` para armazenar variáveis
+sensíveis.\
+O usuário deve criar manualmente este arquivo.
+
+### 📄 Passo 1 -- Criar o arquivo `.env`
+
+Crie um arquivo .env dentro da pasta do terraform chamado:
+
+    .env
+
+### 📄 Passo 2 -- Adicionar as variáveis
+
+Exemplo de conteúdo:
+
+``` bash
+PROXMOX_API_URL="https://proxmox.local:8006/api2/json"
+PROXMOX_API_TOKEN_ID="terraform@pve!token"
+PROXMOX_API_TOKEN="SEU_TOKEN_AQUI"
+```
+
+> ⚠️ O arquivo `.env` deve estar listado no `.gitignore`.
+
+------------------------------------------------------------------------
+
+## ▶️ Uso do Makefile
+
+O Makefile abstrai os comandos Terraform mais comuns.
+
+### Comandos disponíveis
+
+  Comando           Descrição
+  ----------------- -------------------------------
+  `make init`       Inicializa o Terraform
+  `make destroy`    Remove todas as VMs
+  
+### Fluxo recomendado
+
+``` bash
+make init
+```
+
+Para destruir tudo:
+
+``` bash
+make destroy
+```
+
+------------------------------------------------------------------------
+
+## 🚀 Próximos passos
+
+-   Integração com Ansible
+-   Preparação do sistema para Kubernetes
+-   Deploy do cluster (kubeadm ou Kubespray)
+-   HA para control-plane
+-   Monitoramento e observabilidade
+-   Armazenamento persistente
+
+------------------------------------------------------------------------
+
+## 🧠 Observações finais
+
+-   Infraestrutura totalmente declarativa
+-   Cloud-Init garante reprodutibilidade
+-   Makefile reduz erros operacionais
