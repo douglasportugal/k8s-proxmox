@@ -119,6 +119,25 @@ PROXMOX_API_TOKEN="SEU_TOKEN_AQUI"
 
 ------------------------------------------------------------------------
 
+## 📦 Kubespray
+
+Vamos utilizar o Kubespray(executa ansible) para provisionamento e configuração do cluster Kubernetes.
+
+O Kubespray é um projeto oficial da comunidade Kubernetes que automatiza a criação de clusters altamente disponíveis utilizando Ansible e best practices.
+
+🔗 Repositório oficial:
+https://github.com/kubernetes-sigs/kubespray
+
+🔐 Observações importantes
+
+O arquivo inventory.ini não é versionado e deve ser gerado localmente
+
+O repositório Kubespray não é apagado em execuções subsequentes do make
+
+Caso seja necessário atualizar o Kubespray, isso deve ser feito manualmente dentro do diretório kubespray/
+
+------------------------------------------------------------------------
+
 ## ▶️ Uso do Makefile
 
 O Makefile abstrai os comandos Terraform mais comuns.
@@ -128,6 +147,8 @@ O Makefile abstrai os comandos Terraform mais comuns.
   Comando           Descrição
   ----------------- -------------------------------
   `make init`       Inicializa o Terraform
+  `make kubespray`  Realiza o clone do repo kubespray
+  `make kubeconfig` Copia a arquivo admin.conf para uma pasta(kubernetes_config) 
   `make destroy`    Remove todas as VMs
   
 ### Fluxo recomendado
@@ -141,18 +162,6 @@ Para destruir tudo:
 ``` bash
 make destroy
 ```
-
-------------------------------------------------------------------------
-
-## 🚀 Próximos passos
-
--   Integração com Ansible
--   Preparação do sistema para Kubernetes
--   Deploy do cluster (kubeadm ou Kubespray)
--   HA para control-plane
--   Monitoramento e observabilidade
--   Armazenamento persistente
-
 ------------------------------------------------------------------------
 
 ## 🧠 Observações finais
