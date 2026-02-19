@@ -34,9 +34,8 @@ Uso de **imagens Ubuntu Cloud** - Configuração inicial via
 -   Proxmox VE
 -   Terraform
 -   Provider Proxmox
--   Cloud-Init
+-   Cloud-Init (Ubuntu Server Cloud Image)
 -   Make
--   Ubuntu Server (Cloud Image)
 
 ------------------------------------------------------------------------
 
@@ -146,22 +145,11 @@ O Makefile abstrai os comandos Terraform mais comuns.
 
   Comando           Descrição
   ----------------- -------------------------------
-  `make init`       Inicializa o Terraform
+  `make init`       Provisiona o ambiente
   `make kubespray`  Realiza o clone do repo kubespray
-  `make kubeconfig` Copia a arquivo admin.conf para uma pasta(kubernetes_config) 
-  `make destroy`    Remove todas as VMs
+  `make kubeconfig` Copia a arquivo admin.conf com ansible para uma pasta(kubernetes_config) 
+  `make destroy`    Destroi o ambiente
   
-### Fluxo recomendado
-
-``` bash
-make init
-```
-
-Para destruir tudo:
-
-``` bash
-make destroy
-```
 ------------------------------------------------------------------------
 
 ## 🧠 Observações finais
